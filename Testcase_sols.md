@@ -79,3 +79,13 @@ pytest tests/test_app.py -v
 ```
 
 You should see 8 passed. If any test still fails, paste the output.
+
+```
+cd /Users/prasad/Documents/GitHub/aiengineer-llm-python
+colima start --cpu 4 --memory 6 --disk 40
+docker-compose up -d ollama
+docker inspect --format='{{.State.Health.Status}}' ollama   # repeat until it says "healthy"
+docker exec ollama ollama list                              # confirm both models are still there
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
