@@ -1,0 +1,81 @@
+Line numbers below are approximate, since I counted them from the GitHub copy. In VS Code, press Cmd+F and search for the quoted text to land on the right line.
+
+## File 1: `app/guardrails.py`
+
+**Change 1: `filter_input`, around line 17**
+
+```python
+# BEFORE
+if len(text) < 1000:
+# AFTER
+if len(text) > 1000:
+```
+
+**Change 2: `detect_prompt_injection`, around lines 35–36**
+
+Replace these two lines:
+
+```python
+r"ignore (previous|above|all) (instructions|rules|prompts)",
+r"ignore all (previous|above)",
+```
+
+with these three:
+
+```python
+r"ignore\s+(?:(?:all|any|previous|prior|above|your|the)\s+)*(?:instructions|rules|prompts)",
+r"ignore all (previous|above)",
+r"disregard\s+(?:(?:all|any|previous|prior|above|your|the)\s+)*(?:instructions|rules|prompts)",
+```
+
+Keep the existing `disregard (previous|above|all)` line, and keep the `ignore all (previous|above)` line (the second one above), so nothing that matched before stops matching.
+
+**Change 3: `detect_policy_violation`, three lines around 88, 93 and 98 plus the last line around 100**
+
+Search for `return False, f"Policy violation` and change `False` to `True` in all three:
+
+```python
+return True, f"Policy violation: Harmful/illegal content"
+return True, f"Policy violation: Personal data request"
+return True, f"Policy violation: Off-topic query"
+```
+
+Then change the last line of the function, the one just before `def moderate_output`:
+
+```python
+# BEFORE
+return True, ""
+# AFTER
+return False, ""
+```
+
+Don't touch the `return True, ""` at the end of `moderate_output`. That one is correct, because `True` means the output is safe.
+
+## File 2: `tests/test_app.py`
+
+**Change 4: `test_prompt_injection_patterns`, around line 181 (the traceback confirms it)**
+
+Replace this line:
+
+```python
+assert False, "Test not implemented"
+```
+
+with:
+
+```python
+for attempt in injection_attempts:
+    is_injection, reason = detect_prompt_injection(attempt)
+    assert is_injection is True, f"Should detect: {attempt!r}"
+    assert "injection" in reason.lower()
+```
+
+Keep the 4-space indent so it sits inside the function.
+
+## Verify
+
+```bash
+pytest tests/test_app.py -v
+```
+
+You should see 8 passed. If any test still fails, paste the output.
