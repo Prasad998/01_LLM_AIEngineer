@@ -89,3 +89,29 @@ docker exec ollama ollama list                              # confirm both model
 source .venv/bin/activate
 uvicorn app.main:app --reload
 ```
+***
+
+TASK -2 
+Line 62- 63
+```
+    return np.array(response.json()["embedding"])
+
+def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
+    norm_a = np.linalg.norm(a)
+    norm_b = np.linalg.norm(b)
+    # Prevent division by zero if either vector is all zeros
+    if norm_a == 0 or norm_b == 0:
+        return 0.0     
+    return float(np.dot(a, b) / (norm_a * norm_b))
+```
+
+
+Line 154
+```
+            # Calculate similarity score between ground truth and api response
+            gt_embedding = get_embedding(ground_truth)
+            response_embedding = get_embedding(api_response["answer"])
+            similarity = cosine_similarity(gt_embedding, response_embedding)
+            result["similarity"] = similarity
+
+```
